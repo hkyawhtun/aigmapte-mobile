@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { AuthError, authService } from '../../../api/auth';
 import { isValidEmail, passwordScore } from '../AuthContext';
-import { AuthScreen, Bold, Button, Checkbox, Divider, ErrorBanner, Field, LinkText, StrengthMeter, Title, s } from '../ui';
+import { AuthScreen, Button, Checkbox, Divider, ErrorBanner, Field, LinkText, StrengthMeter, s } from '../ui';
+import { premium as C } from '../../../theme';
 import { SocialButtons } from './SocialButtons';
 import type { AuthNav } from '../nav';
 
@@ -40,10 +41,10 @@ export function Register({ nav }: { nav: AuthNav }) {
     }
   };
 
-  return <AuthScreen onBack={nav.canGoBack ? nav.back : undefined}>
-    <Title title="Create your account" sub={<>Get <Bold>5 free AI speaking tokens</Bold> and free practice for every other section.</>} />
+  return <AuthScreen onBack={nav.canGoBack ? nav.back : undefined} logo={!nav.canGoBack} title="Create your account"
+    sub="Get 5 free AI speaking tokens and free practice for every other section.">
     <ErrorBanner msg={errors.form} />
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 22 }}>
       <Field label="Full name" icon="person-outline" value={name} onChangeText={edit('name', setName)} error={errors.name}
         placeholder="e.g. Aye Chan" autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={() => emailRef.current?.focus()} />
       <Field ref={emailRef} label="Email" icon="mail-outline" value={email} onChangeText={edit('email', setEmail)} error={errors.email}
@@ -62,6 +63,6 @@ export function Register({ nav }: { nav: AuthNav }) {
     </View>
     <Divider label="or" />
     <SocialButtons verb="Sign up" />
-    <Text style={s.center}>Already have an account? <LinkText label="Sign in" onPress={() => nav.reset({ name: 'login', email: email.trim() })} /></Text>
+    <Text style={s.center}>Already have an account? <LinkText label="Sign in" color={C.navy} onPress={() => nav.reset({ name: 'login', email: email.trim() })} /></Text>
   </AuthScreen>;
 }

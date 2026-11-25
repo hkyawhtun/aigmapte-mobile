@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { authService } from '../../../api/auth';
 import { isValidEmail, passwordScore } from '../AuthContext';
-import { AuthScreen, Button, Dialog, Field, IconTile, StrengthMeter, Title } from '../ui';
+import { AuthScreen, Button, Dialog, Field, StrengthMeter } from '../ui';
 import type { AuthNav } from '../nav';
 
 export function ForgotPassword({ nav, initialEmail = '' }: { nav: AuthNav; initialEmail?: string }) {
@@ -19,10 +19,8 @@ export function ForgotPassword({ nav, initialEmail = '' }: { nav: AuthNav; initi
     nav.push({ name: 'otp', email: v, purpose: 'reset' });
   };
 
-  return <AuthScreen onBack={nav.back}>
-    <IconTile name="lock-closed-outline" />
-    <Title title="Forgot password?" sub="Enter the email you registered with. We’ll send you a 6-digit verification code." />
-    <Field label="Email" icon="mail-outline" value={email} onChangeText={v => { setEmail(v); setError(undefined); }} error={error}
+  return <AuthScreen onBack={nav.back} title="Forgot password?" sub="Enter the email you registered with. We’ll send you a 6-digit verification code.">
+    <Field label="Email address" icon="mail-outline" value={email} onChangeText={v => { setEmail(v); setError(undefined); }} error={error}
       placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email"
       textContentType="emailAddress" returnKeyType="send" onSubmitEditing={submit} />
     <Button label="Send code" busy={busy} busyLabel="Sending…" onPress={submit} />
@@ -48,9 +46,8 @@ export function NewPassword({ nav, resetToken }: { nav: AuthNav; resetToken: str
     setBusy(false); setDone(true);
   };
 
-  return <AuthScreen onBack={nav.back}>
-    <Title title="Create a new password" sub="Your new password must be different from the previous one." />
-    <View style={{ gap: 16 }}>
+  return <AuthScreen onBack={nav.back} title="Create a new password" sub="Your new password must be different from the previous one.">
+    <View style={{ gap: 22 }}>
       <Field label="New password" icon="lock-closed-outline" password value={pw} onChangeText={v => { setPw(v); setErrors({}); }} error={errors.pw}
         placeholder="At least 8 characters" autoComplete="new-password" textContentType="newPassword"
         returnKeyType="next" onSubmitEditing={() => confirmRef.current?.focus()}

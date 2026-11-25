@@ -36,3 +36,29 @@ export const brand = {
 };
 
 export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 };
+
+/**
+ * Approved design: Concept 01 — Premium Professional
+ * (deliverables/AIGMA_PTE_Mobile_Design_Concept_01_Premium.pdf, source design/concepts/c1-premium.js).
+ * Gold is an achievement accent only — never the only carrier of meaning.
+ */
+export const premium = {
+  navy: '#0B1A33', navy2: '#13284F', navyGlow: '#1E3A6E',
+  blue: '#3D6BBA',
+  gold: '#B8924A', gold2: '#D9BF86', goldSoft: '#F3EBDA',
+  paper: '#F7F5F0', ink: '#0E1626', ink2: '#3A4357', mute: '#6B7385', onNavy: '#B9C4DA',
+  line: '#E5E0D5', track: '#ECE8DF',
+  red: '#C8102E', red50: '#FBEDEF', green: '#2F7A57', green50: '#E6F1EB',
+  white: '#FFFFFF',
+};
+
+/** Font families loaded in App.tsx. With custom fonts set the family per weight — don't use fontWeight. */
+export const font = {
+  serif: 'DMSerifDisplay_400Regular',
+  serifItalic: 'DMSerifDisplay_400Regular_Italic',
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
+};

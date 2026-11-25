@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AuthError, authService, CodePurpose, DEMO_CODE } from '../../../api/auth';
 import { useAuth } from '../AuthContext';
-import { AuthScreen, Bold, Button, ErrorText, IconTile, InfoBanner, LinkText, Title, s } from '../ui';
+import { AuthScreen, Bold, Button, ErrorText, InfoBanner, LinkText, s } from '../ui';
 import type { AuthNav } from '../nav';
-import { brand, radius } from '../../../theme';
+import { font, premium as C } from '../../../theme';
 
 const LEN = 6;
 const RESEND_SECONDS = 30;
@@ -57,9 +57,7 @@ export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purp
 
   const mmss = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 
-  return <AuthScreen onBack={nav.back}>
-    <IconTile name="mail-outline" />
-    <Title title="Verify your email" sub={<>Enter the 6-digit code we sent to <Bold>{email}</Bold></>} />
+  return <AuthScreen onBack={nav.back} title="Verify your email" sub={<>Enter the 6-digit code we sent to <Text style={{ fontFamily: font.bold, color: C.white }}>{email}</Text></>}>
 
     <Pressable onPress={() => input.current?.focus()} accessibilityLabel={`Verification code, ${code.length} of ${LEN} digits entered`}>
       <Animated.View style={[o.row, { transform: [{ translateX: shake }] }]}>
@@ -79,8 +77,8 @@ export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purp
 
     {error ? <ErrorText msg={error} /> : <InfoBanner>Demo code: <Bold>{DEMO_CODE}</Bold></InfoBanner>}
     <Button label="Verify" busy={busy} busyLabel="Verifying…" onPress={() => verify()} />
-    {notice && left > 0 && <Text style={[s.center, { color: brand.green, fontWeight: '600' }]}>{notice}</Text>}
-    <Text style={[s.center, { color: brand.muted }]}>
+    {notice && left > 0 && <Text style={[s.center, { color: C.green, fontFamily: font.semibold }]}>{notice}</Text>}
+    <Text style={[s.center, { color: C.mute }]}>
       {left > 0 ? <>Resend code in <Bold>{mmss}</Bold></> : <>Didn’t get it? <LinkText label="Resend code" onPress={resend} /></>}
     </Text>
   </AuthScreen>;
@@ -88,10 +86,10 @@ export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purp
 
 const o = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  box: { flex: 1, maxWidth: 54, height: 60, borderRadius: radius.md, borderWidth: 1.5, borderColor: brand.line2, alignItems: 'center', justifyContent: 'center', backgroundColor: brand.white },
-  boxActive: { borderColor: brand.primary, borderWidth: 2 },
-  boxFilled: { backgroundColor: brand.primary50, borderColor: brand.primary100 },
-  boxErr: { borderColor: brand.red, backgroundColor: '#FFFAFA' },
-  digit: { fontSize: 24, fontWeight: '800', color: brand.ink },
+  box: { flex: 1, maxWidth: 52, height: 60, borderRadius: 14, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
+  boxActive: { borderColor: C.navy },
+  boxFilled: { backgroundColor: C.paper },
+  boxErr: { borderColor: C.red, backgroundColor: C.red50 },
+  digit: { fontFamily: font.serif, fontSize: 28, color: C.ink },
   hidden: { position: 'absolute', width: 1, height: 1, opacity: 0 },
 });

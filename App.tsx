@@ -13,6 +13,16 @@ import { AuthProvider, useAuth } from './src/features/auth/AuthContext';
 import { AuthFlow } from './src/features/auth/AuthFlow';
 import { ExamSetup } from './src/features/auth/screens/ExamSetup';
 import { Splash } from './src/features/auth/screens/Splash';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic } from '@expo-google-fonts/dm-serif-display';
+import {
+  PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
+
+// Keep the native splash up until the Concept 01 fonts are ready.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 type Tab = 'Home' | 'Practice' | 'Mock' | 'Progress' | 'Profile';
 type Screen = { kind: 'tabs' } | { kind: 'task'; skill: Skill; title: string } | { kind: 'plans' };
@@ -144,7 +154,17 @@ function Root() {
   return <Main logout={signOut} />;
 }
 
-export default function App() { return <SafeAreaProvider><AuthProvider><Root /></AuthProvider></SafeAreaProvider>; }
+export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic,
+    PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold,
+  });
+  const fontsReady = fontsLoaded || !!fontError; // on a load error, fall back to system fonts rather than block the app
+  useEffect(() => { if (fontsReady) SplashScreen.hideAsync().catch(() => {}); }, [fontsReady]);
+  if (!fontsReady) return null;
+  return <SafeAreaProvider><AuthProvider><Root /></AuthProvider></SafeAreaProvider>;
+}
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:colors.canvas}, pagePad:{padding:20,paddingBottom:32},
