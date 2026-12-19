@@ -1,21 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { AuthError, authService, CodePurpose, DEMO_CODE } from '../../../api/auth';
+import { Animated, Pressable, Text, TextInput, View } from 'react-native';
+import { AuthError, authApi, CodePurpose } from '../api/auth.api';
 import { useAuth } from '../AuthContext';
-import { AuthScreen, Bold, Button, ErrorText, InfoBanner, LinkText, s } from '../ui';
+import { useSubmit } from '../useSubmit';
+import { AuthScreen, Bold, Button, ErrorText, InfoBanner, LinkText, useAuthStyles } from '../ui';
 import type { AuthNav } from '../nav';
-import { font, premium as C } from '../../../theme';
+import { font } from '../../../theme';
+import { createStyles, useTheme } from '../../../lib/theme';
 
 const LEN = 6;
 const RESEND_SECONDS = 30;
 
-export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purpose: CodePurpose }) {
+export function Otp({ nav, email, purpose, initialNotice }: { nav: AuthNav; email: string; purpose: CodePurpose; initialNotice?: string }) {
+  const s = useAuthStyles();
+  const o = useStyles();
+  const { colors: C } = useTheme();
   const { signIn } = useAuth();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useSubmit();
   const [left, setLeft] = useState(RESEND_SECONDS);
-  const [notice, setNotice] = useState<string>();
+  const [notice, setNotice] = useState<string | undefined>(initialNotice);
   const input = useRef<TextInput>(null);
   const shake = useRef(new Animated.Value(0)).current;
 
@@ -28,20 +33,19 @@ export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purp
   const runShake = () => Animated.sequence([10, -10, 6, -6, 0].map(toValue =>
     Animated.timing(shake, { toValue, duration: 60, useNativeDriver: true }))).start();
 
-  const verify = async (value = code) => {
+  const verify = (value = code) => run(async () => {
     if (value.length < LEN) { setError(`Enter all ${LEN} digits`); runShake(); return; }
-    setBusy(true); setError(undefined);
+    setError(undefined);
+    // Reset: the backend has no standalone check for this code — it is verified with the new password.
+    if (purpose === 'reset') { nav.replace({ name: 'newPassword', email, code: value }); return; }
     try {
-      const res = await authService.verifyCode(email, value, purpose);
-      setBusy(false);
-      if (purpose === 'reset' && res.resetToken) nav.replace({ name: 'newPassword', resetToken: res.resetToken });
-      else if (res.session) signIn(res.session);
+      const { token } = await authApi.verifyEmail(email, value);
+      await signIn(token, { remember: true });
     } catch (err) {
-      setBusy(false);
       setError(err instanceof AuthError ? err.message : 'Something went wrong. Please try again.');
       setCode(''); runShake(); input.current?.focus();
     }
-  };
+  });
 
   const onChange = (v: string) => {
     const digits = v.replace(/\D/g, '').slice(0, LEN);
@@ -50,14 +54,19 @@ export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purp
   };
 
   const resend = async () => {
-    setLeft(RESEND_SECONDS); setCode('');
-    await authService.resendCode(email, purpose);
-    setNotice('A new code has been sent.');
+    setLeft(RESEND_SECONDS); setCode(''); setError(undefined); setNotice(undefined);
+    try {
+      await (purpose === 'reset' ? authApi.requestReset(email) : authApi.resendVerification(email));
+      setNotice('A new code has been sent. Check your inbox and spam folder.');
+    } catch (err) {
+      setLeft(0); // let them try again straight away
+      setError(err instanceof AuthError ? err.message : 'Couldn’t send a new code. Please try again.');
+    }
   };
 
   const mmss = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 
-  return <AuthScreen onBack={nav.back} title="Verify your email" sub={<>Enter the 6-digit code we sent to <Text style={{ fontFamily: font.bold, color: C.white }}>{email}</Text></>}>
+  return <AuthScreen onBack={nav.back} title="Verify your email" sub={<>Enter the 6-digit code we sent to <Text style={{ fontFamily: font.bold, color: C.onHero }}>{email}</Text></>}>
 
     <Pressable onPress={() => input.current?.focus()} accessibilityLabel={`Verification code, ${code.length} of ${LEN} digits entered`}>
       <Animated.View style={[o.row, { transform: [{ translateX: shake }] }]}>
@@ -75,21 +84,21 @@ export function Otp({ nav, email, purpose }: { nav: AuthNav; email: string; purp
         style={o.hidden} caretHidden importantForAutofill="yes" />
     </Pressable>
 
-    {error ? <ErrorText msg={error} /> : <InfoBanner>Demo code: <Bold>{DEMO_CODE}</Bold></InfoBanner>}
-    <Button label="Verify" busy={busy} busyLabel="Verifying…" onPress={() => verify()} />
-    {notice && left > 0 && <Text style={[s.center, { color: C.green, fontFamily: font.semibold }]}>{notice}</Text>}
+    {error ? <ErrorText msg={error} /> : <InfoBanner>Can’t find it? Check your <Bold>spam</Bold> folder — codes come from AIGMA PTE.</InfoBanner>}
+    <Button label={purpose === 'reset' ? 'Continue' : 'Verify'} busy={busy} busyLabel="Verifying…" onPress={() => verify()} />
+    {notice && <Text style={[s.center, { color: C.green, fontFamily: font.semibold }]} accessibilityLiveRegion="polite">{notice}</Text>}
     <Text style={[s.center, { color: C.mute }]}>
       {left > 0 ? <>Resend code in <Bold>{mmss}</Bold></> : <>Didn’t get it? <LinkText label="Resend code" onPress={resend} /></>}
     </Text>
   </AuthScreen>;
 }
 
-const o = StyleSheet.create({
+const useStyles = createStyles(c => ({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  box: { flex: 1, maxWidth: 52, height: 60, borderRadius: 14, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white },
-  boxActive: { borderColor: C.navy },
-  boxFilled: { backgroundColor: C.paper },
-  boxErr: { borderColor: C.red, backgroundColor: C.red50 },
-  digit: { fontFamily: font.serif, fontSize: 28, color: C.ink },
+  box: { flex: 1, maxWidth: 52, height: 60, borderRadius: 14, borderWidth: 1.5, borderColor: c.line, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
+  boxActive: { borderColor: c.accent },
+  boxFilled: { backgroundColor: c.surface2 },
+  boxErr: { borderColor: c.red, backgroundColor: c.redSoft },
+  digit: { fontFamily: font.display, fontSize: 28, color: c.text },
   hidden: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-});
+}));

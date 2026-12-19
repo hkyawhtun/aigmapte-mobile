@@ -7,16 +7,18 @@ import { useAuth } from '../AuthContext';
 import { BrandBall, Button, LogoChip, Orbits } from '../ui';
 import type { AuthNav } from '../nav';
 import { font, premium as C } from '../../../theme';
+import { useTheme } from '../../../lib/theme';
 
 /** First-run welcome — Concept 01, Screen 01 "Splash / Welcome". */
 export function Onboarding({ nav }: { nav: AuthNav }) {
   const { completeOnboarding } = useAuth();
+  const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const compact = height < 700;
   const finish = (to: 'register' | 'login') => { completeOnboarding(); nav.reset({ name: to }); };
 
-  return <LinearGradient colors={[C.navyGlow, C.navy]} locations={[0, 0.6]} style={{ flex: 1 }}>
+  return <LinearGradient colors={[colors.heroGlow, colors.hero]} locations={[0, 0.6]} style={{ flex: 1 }}>
     <StatusBar style="light" />
     <Orbits cx={width / 2} cy={height * 0.32} radii={[160, 230, 300, 370, 440]} opacity={0.18} />
 
@@ -45,8 +47,8 @@ const st = StyleSheet.create({
   kicker: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   kickerRule: { width: 28, height: 1, backgroundColor: C.gold2 },
   kickerText: { fontFamily: font.bold, fontSize: 11, letterSpacing: 2.2, color: C.gold2 },
-  headline: { fontFamily: font.serif, fontSize: 42, lineHeight: 45, color: C.white },
-  headlineGold: { fontFamily: font.serifItalic, color: C.gold2 },
+  headline: { fontFamily: font.display, fontSize: 42, lineHeight: 45, color: C.white },
+  headlineGold: { fontFamily: font.displayAccent, color: C.gold2 },
   body: { fontFamily: font.regular, fontSize: 15, lineHeight: 24, color: C.onNavy },
   secondary: { height: 44, alignItems: 'center', justifyContent: 'center' },
   secondaryText: { fontFamily: font.semibold, fontSize: 14, color: '#C9D3E6' },

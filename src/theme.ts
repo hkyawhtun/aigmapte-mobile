@@ -54,11 +54,57 @@ export const premium = {
 
 /** Font families loaded in App.tsx. With custom fonts set the family per weight — don't use fontWeight. */
 export const font = {
-  serif: 'DMSerifDisplay_400Regular',
-  serifItalic: 'DMSerifDisplay_400Regular_Italic',
+  /** Headings and large numbers. */
+  display: 'PlusJakartaSans_700Bold',
+  /** Highlighted words inside headlines (shown in gold). */
+  displayAccent: 'PlusJakartaSans_800ExtraBold',
   regular: 'PlusJakartaSans_400Regular',
   medium: 'PlusJakartaSans_500Medium',
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
   extrabold: 'PlusJakartaSans_800ExtraBold',
+};
+
+/**
+ * Semantic colour sets for light and dark mode. UI reads these through `useTheme()`
+ * (src/lib/theme.tsx) — never hard-code hex values in screens.
+ * Light mode is exactly the approved Concept 01 palette; dark mode keeps the same
+ * navy/gold identity on a deep navy canvas.
+ */
+export type Palette = {
+  scheme: 'light' | 'dark';
+  bg: string; surface: string; surface2: string;
+  hero: string; hero2: string; heroGlow: string; onHero: string; onHeroMute: string;
+  /** Progress-bar track on hero (navy) surfaces. */
+  heroTrack: string;
+  text: string; text2: string; mute: string; placeholder: string;
+  line: string; line2: string; track: string;
+  primary: string; onPrimary: string; accent: string; link: string;
+  gold: string; gold2: string; goldSoft: string; goldBorder: string; goldText: string;
+  red: string; redSoft: string; redBorder: string; green: string; greenSoft: string;
+  scrim: string; shadow: string; shadowOpacity: number;
+};
+
+export const lightPalette: Palette = {
+  scheme: 'light',
+  bg: premium.paper, surface: premium.white, surface2: premium.paper,
+  hero: premium.navy, hero2: premium.navy2, heroGlow: premium.navyGlow, onHero: premium.white, onHeroMute: premium.onNavy, heroTrack: 'rgba(255,255,255,0.14)',
+  text: premium.ink, text2: premium.ink2, mute: premium.mute, placeholder: '#A3A9B6',
+  line: premium.line, line2: '#CFC8B8', track: premium.track,
+  primary: premium.navy, onPrimary: premium.white, accent: premium.navy, link: premium.blue,
+  gold: premium.gold, gold2: premium.gold2, goldSoft: premium.goldSoft, goldBorder: '#E7D9B8', goldText: '#6E5422',
+  red: premium.red, redSoft: premium.red50, redBorder: '#F1C9D0', green: premium.green, greenSoft: premium.green50,
+  scrim: 'rgba(11,26,51,0.5)', shadow: premium.navy, shadowOpacity: 0.07,
+};
+
+export const darkPalette: Palette = {
+  scheme: 'dark',
+  bg: '#070E1B', surface: '#0F1A2D', surface2: '#16233A',
+  hero: '#0E2040', hero2: '#18315F', heroGlow: '#22427A', onHero: premium.white, onHeroMute: premium.onNavy, heroTrack: 'rgba(255,255,255,0.14)',
+  text: '#EEF1F6', text2: '#C3CAD6', mute: '#8E97A9', placeholder: '#5E687C',
+  line: '#22304A', line2: '#33445F', track: '#22304A',
+  primary: premium.blue, onPrimary: premium.white, accent: '#AFC3EA', link: '#8FB0EA',
+  gold: premium.gold, gold2: premium.gold2, goldSoft: '#261F12', goldBorder: '#4A3D20', goldText: '#E3CC97',
+  red: '#FF6B7D', redSoft: '#3A1720', redBorder: '#5C2430', green: '#5CC497', greenSoft: '#13301F',
+  scrim: 'rgba(0,0,0,0.6)', shadow: '#000000', shadowOpacity: 0.3,
 };

@@ -40,7 +40,7 @@ export function AuthFlow() {
     case 'login': return <Login key={key} nav={nav} initialEmail={r.email} />;
     case 'register': return <Register key={key} nav={nav} />;
     case 'forgot': return <ForgotPassword key={key} nav={nav} initialEmail={r.email} />;
-    case 'otp': return <Otp key={key} nav={nav} email={r.email} purpose={r.purpose} />;
-    case 'newPassword': return <NewPassword key={key} nav={nav} resetToken={r.resetToken} />;
+    case 'otp': return <Otp key={key} nav={nav} email={r.email} purpose={r.purpose} initialNotice={r.notice} />;
+    case 'newPassword': return <NewPassword key={key} nav={nav} email={r.email} code={r.code} />;
   }
 }

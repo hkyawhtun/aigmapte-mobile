@@ -1,19 +1,29 @@
 {
   "expo": {
     "name": "AIGMA PTE",
-    "slug": "aigma-pte",
+    "slug": "aigma",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.aigmapte.mobile"
+      "bundleIdentifier": "com.aigmapte.mobile",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "AIGMA PTE converts your spoken answers to text to score your pronunciation, fluency and content.",
+        "NSMicrophoneUsageDescription": "AIGMA PTE uses the microphone to record your spoken answers so they can be scored."
+      }
     },
     "android": {
       "package": "com.aigmapte.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#123A70"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "bundler": "metro"
@@ -24,9 +34,26 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B1A33"
+          "backgroundColor": "#0B1A33",
+          "dark": {
+            "backgroundColor": "#0B1A33"
+          }
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "AIGMA PTE uses the microphone to record your spoken answers so they can be scored.",
+          "recordAudioAndroid": true
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5234bf91-f369-4056-90ad-f8de82eaf8f8"
+      }
+    },
+    "owner": "sta11s-team"
   }
 }
